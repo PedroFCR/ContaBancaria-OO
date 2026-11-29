@@ -14,8 +14,9 @@ public class Despesa extends Transacao {
                    CategoriaNaoDefinidaException, 
                    ValorInvalidoException {
                 
-        super(nome, descricao, valor, data, categoria);
-        validarCompatibilidadeCategoria(categoria);
+        super(nome, descricao, valor, data, Transacao.validarCategoria(
+            categoria, TipoDeTransacao.DISPESAS
+        ));
     }
 
     // Construtor sem data: utiliza a data atual
@@ -25,22 +26,14 @@ public class Despesa extends Transacao {
                    CategoriaNaoDefinidaException, 
                    ValorInvalidoException {
                 
-        super(nome, descricao, valor, categoria);
-        validarCompatibilidadeCategoria(categoria);
+        super(nome, descricao, valor, LocalDate.now(), categoria);
+      
     }
 
-    // Verifica se a categoria pertence a uma despesa
+    // Tipo de transação esperado
     @Override
-    protected void validarCompatibilidadeCategoria(Categoria categoria) 
-     throws CategoriaNaoDefinidaException {
-         
-        if (categoria.getTipoDeTrasacao() != TipoDeTransacao.DISPESAS) {
-            
-            throw new CategoriaNaoDefinidaException(
-                    "Categoria '" + categoria.getNome()
-                + "' é de receita e não pode ser usada em uma Despesa."
-            );
-        }
+    protected TipoDeTransacao getTipoDeTransacaoEsperado(){
+        return TipoDeTransacao.DISPESAS;
     }
 
     // Despesa diminui o saldo 
