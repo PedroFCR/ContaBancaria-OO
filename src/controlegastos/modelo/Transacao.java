@@ -30,6 +30,7 @@ public abstract class Transacao {
         validarCampos(nome, descricao, valor, categoria);
                 
         this.id = contadorId++;
+                
         this.nome = nome.trim();
         this.descricao = descricao.trim();
         this.valor = valor;
@@ -39,11 +40,12 @@ public abstract class Transacao {
 
 
     // Construtor sobrecarregado: utiliza a data atual 
-    protected Transacao(String nome, String descricao, 
-                        double valor, Categoria categoria)
+    protected Transacao(String nome, String descricao, double valor, 
+                        Categoria categoria)
             throws NomeInvalidoOuNuloException,
                    CategoriaNaoDefinidaException, 
                    ValorInvalidoException {
+                
         this(nome, descricao, valor, LocalDate.now(), categoria);
     }
 
@@ -79,6 +81,29 @@ public abstract class Transacao {
         }
     }
 
+    // Validação da compatibilidade da categoria 
+    protected static Categoria validarCategoria(
+        Categoria categoria,
+        TipoDeTrnsacao tipoEsperado)
+        throws CategoriaNaoDefinidaException{
+
+        if (categoria == null) {
+            throw new CategoriaNaoDefinidaException(
+                "A transação deve possuir uma categoria definida."
+            );
+        }
+
+        if (tipoEsperado == null || 
+             categoria.getTipoDeTransacao() != tipoEsperado) {
+
+            throw new CategoriaNaoDefinidaException(
+                "A categoria não é compatível com o tipo de transação."
+            );
+        }
+            
+            return categoria;
+        }
+    
 
     // Atualiza os dados da transação 
    public void atualizarDados(String novoNome, String novaDescricao, 
@@ -91,7 +116,7 @@ public abstract class Transacao {
         validarCampos(novoNome, novaDescricao, novoValor, novaCategoria);
 
         // Depois valida a compatibilidade da categoria 
-        validarCompatibilidadeCategoria(novaCategoria);
+        validarCategoria(novaCategoria, getTipoDeTransacaoEsperado());
 
         // Somente depois das validações modifica os atributos
         this.nome = novoNome.trim();
@@ -106,10 +131,9 @@ public abstract class Transacao {
     }
 
 
-    // Cada classe filha implementa sua própria validação 
-    protected abstract void validarCompatibilidadeCategoria(Categoria categoria) 
-     throws CategoriaNaoDefinidaException;
-
+    // Informa o tipo esperado pela classe filha 
+    protected abstract TipoDeTransacaoEsperado();
+    
     // Métodos abstratos implementados pelas classes filhas 
     public abstract double calcularEfeitoNoSaldo();
     public abstract String getTipoTexto();
