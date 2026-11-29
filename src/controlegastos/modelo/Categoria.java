@@ -20,7 +20,7 @@ public class Categoria {
         }
         if  (tipoDeTransacao == null){
             throw new CategoriaNaoDefinidaException(
-                "Tipo de trasanção não pode ser nulo ou vazio."
+                "Tipo de trasanção não pode ser nulo."
             );
         }
         this.nome = nome.trim();
