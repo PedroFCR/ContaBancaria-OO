@@ -29,7 +29,7 @@ public abstract class Transacao {
         // Validação dos campos comuns 
         validarCampos(nome, descricao, valor, categoria);
                 
-        this.id = contadorId++;
+        id = contadorId++;
                 
         this.nome = nome.trim();
         this.descricao = descricao.trim();
