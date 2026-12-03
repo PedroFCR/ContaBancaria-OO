@@ -34,7 +34,7 @@ public abstract class Transacao {
         this.nome = nome.trim();
         this.descricao = descricao.trim();
         this.valor = valor;
-        this.data = (data != null) ? data : LocalDate.now();
+    this.data = (data != null && !data.isBefore(LocalDate.now())) ? data : LocalDate.now();
         this.categoria = categoria;
     }
 
