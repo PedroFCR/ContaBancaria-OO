@@ -15,7 +15,7 @@ public class Despesa extends Transacao {
                    ValorInvalidoException {
                 
         super(nome, descricao, valor, data, Transacao.validarCategoria(
-            categoria, TipoDeTransacao.DISPESAS
+            categoria, TipoDeTransacao.DESPESAS
         ));
     }
 
