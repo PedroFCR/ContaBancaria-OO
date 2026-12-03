@@ -84,7 +84,7 @@ public abstract class Transacao {
     // Validação da compatibilidade da categoria 
     protected static Categoria validarCategoria(
         Categoria categoria,
-        TipoDeTrnsacao tipoEsperado)
+        TipoDeTransacao tipoEsperado)
         throws CategoriaNaoDefinidaException{
 
         if (categoria == null) {
