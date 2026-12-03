@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public abstract class Transacao {
 
     // Contador para gerar IDs automaticamente 
-    private static int contadorId = 1;
+    private static int contadorId = 0;
 
     private final int id;
 
