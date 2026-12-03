@@ -7,29 +7,44 @@ import java.time.LocalDate;
 
 public class Receita extends Transacao {
 
-    public Receita(String nome, String descricao, double valor, LocalDate data, Categoria categoria)
-            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
-        super(nome, descricao, valor, data, categoria);
+    // Construtor com data 
+    public Receita(String nome, String descricao, double valor, 
+                   LocalDate data, Categoria categoria)
+            throws NomeInvalidoOuNuloException,
+                   CategoriaNaoDefinidaException, 
+                   ValorInvalidoException {
+        
+        super(nome, descricao, valor, data, 
+              Transacao.validarCategoria(
+                 categoria, TipoDeTransacao.RECEITAS
+        ));
+      
     }
 
-    public Receita(String nome, String descricao, double valor, Categoria categoria)
-            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
-        super(nome, descricao, valor, categoria);
+    // Construtor sem data: utiliza a data atual 
+    public Receita(String nome, String descricao, 
+                   double valor, Categoria categoria)
+            throws NomeInvalidoOuNuloException, 
+                   CategoriaNaoDefinidaException, 
+                   ValorInvalidoException {
+                
+        this (nome, descricao, valor, LocalDate.now(), categoria);
+       
     }
 
+    // Tipo de categoria esperado 
     @Override
-    protected void validarCompatibilidadeCategoria(Categoria categoria) throws CategoriaNaoDefinidaException {
-        if (categoria.getTipoDeTrasacao() != TipoDeTransacao.RECEITAS) {
-            throw new CategoriaNaoDefinidaException(
-                    "Categoria '" + categoria.getNome() + "' é de despesa e não pode ser usada em uma Receita.");
-        }
+    protected TipoDeTransacao getTipoDeTransacaoEsperado(){
+        return TipoDeTransacao.RECEITAS;
     }
 
+    // Receita aumenta o saldo
     @Override
     public double calcularEfeitoNoSaldo() {
-        return +this.valor;
+        return getValor();
     }
 
+    // Retorna o tipo da transação
     @Override
     public String getTipoTexto() {
         return "RECEITA";
