@@ -1,0 +1,151 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+package controlegastos.modelo {
+  abstract class Transacao {
+    {static} -contadorId : int
+    -id : int {readOnly}
+    #nome : String
+    #descricao : String
+    #valor : double
+    #data : LocalDate
+    #categoria : Categoria
+    #Transacao(nome, descricao, valor, data, categoria)
+    #Transacao(nome, descricao, valor, categoria)
+    ~validarCampos(nome, descricao, valor, categoria) : void
+    ~atualizarDados(novoNome, novaDescricao, novoValor, novaData, novaCategoria) : void
+    {abstract} #validarCompatibilidadeCategoria(categoria : Categoria) : void
+    {abstract} +calcularEfeitoNoSaldo() : double
+    {abstract} +getTipoTexto() : String
+    +getId() : int
+    +getNome() : String
+    +getDescricao() : String
+    +getValor() : double
+    +getData() : LocalDate
+    +getCategoria() : Categoria
+    +toString() : String
+  }
+  class Receita {
+    +Receita(nome, descricao, valor, data, categoria)
+    +Receita(nome, descricao, valor, categoria)
+    #validarCompatibilidadeCategoria(categoria : Categoria) : void
+    +calcularEfeitoNoSaldo() : double
+    +getTipoTexto() : String
+  }
+  class Despesa {
+    +Despesa(nome, descricao, valor, data, categoria)
+    +Despesa(nome, descricao, valor, categoria)
+    #validarCompatibilidadeCategoria(categoria : Categoria) : void
+    +calcularEfeitoNoSaldo() : double
+    +getTipoTexto() : String
+  }
+  class Categoria {
+    -nome : String {readOnly}
+    -tipoDeTrasacao : TipoDeTransacao {readOnly}
+    +Categoria(nome : String, tipoDeTrasacao : TipoDeTransacao)
+    +getNome() : String
+    +getTipoDeTrasacao() : TipoDeTransacao
+    +equals(obj : Object) : boolean
+    +hashCode() : int
+    +toString() : String
+  }
+  enum TipoDeTransacao {
+    RECEITAS
+    DISPESAS
+  }
+  class Titular {
+    -nome : String
+    -cpf : String
+    +Titular(nome : String, cpf : String)
+    +getNome() : String
+    +getCpf() : String
+    +toString() : String
+  }
+  class Conta {
+    -titular : Titular
+    -saldoInicial : double {readOnly}
+    -saldo : double
+    -transacoes : List<Transacao> {readOnly}
+    +Conta(titular : Titular)
+    +Conta(titular : Titular, saldoInicial : double)
+    +inserirTransacao(transacao : Transacao) : void
+    +atualizarTransacao(id, novoNome, novaDescricao, novoValor, novaData, novaCategoria) : void
+    +removerTransacao(id : int) : void
+    +buscarPorId(id : int) : Transacao
+    +getSaldo() : double
+    +getTitular() : Titular
+    +getTransacoes() : List<Transacao>
+    +imprimirExtrato() : void
+    +imprimirExtrato(filtroCategoria : Categoria) : void
+  }
+}
+package controlegastos.servico {
+  interface OperacoesConta {
+    +inserirTransacao(transacao : Transacao) : void
+    +atualizarTransacao(id, novoNome, novaDescricao, novoValor, novaData, novaCategoria) : void
+    +removerTransacao(id : int) : void
+    +getSaldo() : double
+    +imprimirExtrato() : void
+  }
+}
+package controlegastos.repositorio {
+  class "Repositorio<T extends Transacao>" as Repo {
+    -itens : List<T> {readOnly}
+    +Repositorio(itens : List<T>)
+    +buscarPorId(id : int) : T
+    +listar() : List<T>
+  }
+}
+package controlegastos.app {
+  class Main {
+    {static} +main(args : String[]) : void
+  }
+}
+package controlegastos.excecoes {
+  class ControleGastosException {
+    +ControleGastosException(mensagem : String)
+  }
+  class CategoriaNaoDefinidaException {
+    +CategoriaNaoDefinidaException(mensagem : String)
+  }
+  class NomeInvalidoOuNuloException {
+    +NomeInvalidoOuNuloException(mensagem : String)
+  }
+  class SaldoInsuficienteException {
+    +SaldoInsuficienteException(mensagem : String)
+  }
+  class ValorInvalidoException {
+    +ValorInvalidoException(mensagem : String)
+  }
+}
+class "java.lang.Exception" as Exception
+Transacao <|-- Receita
+Transacao <|-- Despesa
+OperacoesConta <|.. Conta
+Conta --> "1" Titular : titular
+Conta --> "0..*" Transacao : armazena
+Transacao --> "1" Categoria
+Categoria --> "1" TipoDeTransacao
+Repo --> "0..*" Transacao : consulta (T)
+Main ..> Conta
+Main ..> OperacoesConta
+Main ..> Repo
+Main ..> Receita
+Main ..> Despesa
+Main ..> Categoria
+Main ..> Titular
+Main ..> TipoDeTransacao
+Main ..> ControleGastosException : captura
+Exception <|-- ControleGastosException
+ControleGastosException <|-- CategoriaNaoDefinidaException
+ControleGastosException <|-- NomeInvalidoOuNuloException
+ControleGastosException <|-- SaldoInsuficienteException
+ControleGastosException <|-- ValorInvalidoException
+Conta ..> ControleGastosException : lança
+Transacao ..> CategoriaNaoDefinidaException
+Transacao ..> NomeInvalidoOuNuloException
+Transacao ..> ValorInvalidoException
+Categoria ..> CategoriaNaoDefinidaException
+Categoria ..> NomeInvalidoOuNuloException
+Titular ..> NomeInvalidoOuNuloException
+@enduml

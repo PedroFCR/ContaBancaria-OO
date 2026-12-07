@@ -1,51 +1,35 @@
 package controlegastos.modelo;
-
 import controlegastos.excecoes.CategoriaNaoDefinidaException;
 import controlegastos.excecoes.NomeInvalidoOuNuloException;
 import controlegastos.excecoes.ValorInvalidoException;
 import java.time.LocalDate;
-
+// Classe filha que representa uma receita da conta.
 public class Receita extends Transacao {
-
-    // Construtor com data 
-    public Receita(String nome, String descricao, double valor, 
-                   LocalDate data, Categoria categoria)
-            throws NomeInvalidoOuNuloException,
-                   CategoriaNaoDefinidaException, 
-                   ValorInvalidoException {
-        
-        super(nome, descricao, valor, data, 
-              Transacao.validarCategoria(
-                 categoria, TipoDeTransacao.RECEITAS
-        ));
-      
+    // Construtor com data, que utiliza o construtor da classe mãe.
+    public Receita(String nome, String descricao, double valor, LocalDate data, Categoria categoria)
+            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+        super(nome, descricao, valor, data, categoria);
     }
-
-    // Construtor sem data: utiliza a data atual 
-    public Receita(String nome, String descricao, 
-                   double valor, Categoria categoria)
-            throws NomeInvalidoOuNuloException, 
-                   CategoriaNaoDefinidaException, 
-                   ValorInvalidoException {
-                
-        this (nome, descricao, valor, LocalDate.now(), categoria);
-       
+    // Construtor sem data informada.
+    public Receita(String nome, String descricao, double valor, Categoria categoria)
+            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+        super(nome, descricao, valor, categoria);
     }
-
-    // Tipo de categoria esperado 
     @Override
-    protected TipoDeTransacao getTipoDeTransacaoEsperado(){
-        return TipoDeTransacao.RECEITAS;
+    // Verifica se a categoria é do tipo receita.
+    protected void validarCompatibilidadeCategoria(Categoria categoria) throws CategoriaNaoDefinidaException {
+        if (categoria.getTipoDeTrasacao() != TipoDeTransacao.RECEITAS) {
+            throw new CategoriaNaoDefinidaException(
+                    "Categoria '" + categoria.getNome() + "' é de despesa e não pode ser usada em uma Receita.");
+        }
     }
-
-    // Receita aumenta o saldo
     @Override
+    // Uma receita aumenta o saldo da conta.
     public double calcularEfeitoNoSaldo() {
-        return getValor();
+        return +this.valor;
     }
-
-    // Retorna o tipo da transação
     @Override
+    // Retorna o tipo da transação para a exibição no extrato.
     public String getTipoTexto() {
         return "RECEITA";
     }
