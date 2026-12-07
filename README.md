@@ -191,6 +191,7 @@ A divisão de tarefas não foi claramente acordada entre o grupo, mas todos fize
 | João Paulo Cardoso da Silva | Auxiliou no desenvolvimento do código, realizou alguns commits e colaborou com a organização do trabalho. |
 | Maria Clara Vilela de Sena | Desenvolveu a maior parte do código e liderou a organização do repositório e do controle de versão no GitHub. |
 | Pedro Franco Cavalcanti Rêgo | Auxiliou na elaboração do diagrama de classes, realizou alguns commits e colaborou com a organização do trabalho. |
+| Todos | Acompanharam o progresso em conjunto, discutiram o código e trabalharam coletivamente na identificação e correção de erros |
 
 
 ## 6. Limitações Conhecidas
